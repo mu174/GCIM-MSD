@@ -1,4 +1,3 @@
-# Importing libraries
 import numpy as np
 from tqdm import tqdm
 from sklearn.metrics import classification_report, f1_score
@@ -99,7 +98,6 @@ def train_func_epoch(
             loss = gamma_1 * loss1 + gamma_2 * loss2 + gamma_3 * loss3
             total_loss += loss.item()
 
-            # Accumulate the mean gradient over the configured number of batches.
             (loss / gradient_accumulation_steps).backward()
             should_update = (
                 (step + 1) % gradient_accumulation_steps == 0
@@ -116,8 +114,6 @@ def train_func_epoch(
         np.array(outputsar, dtype=object), axis=0)
     outputsent = np.concatenate(
         np.array(outputsent, dtype=object), axis=0)
-    # outputemo = np.concatenate(
-    #     np.array(outputemo, dtype=object), axis=0)
     tarsar = np.concatenate(
         np.array(tarsar, dtype=object), axis=0)
     tarsent = np.concatenate(
@@ -128,7 +124,6 @@ def train_func_epoch(
 
     epoch_train_loss = total_loss / len(data_loader)
 
-    # Run validation if val_loader is provided
     if val_loader:
         val_loss, val_report_sar, val_report_sent = eval_func(
             model,

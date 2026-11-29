@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read experiment settings, snapshot code, and run isolated jobs serially."""
+"""Launch an archived GCIM-MSD training run."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -13,8 +13,6 @@ import sys
 import uuid
 import yaml
 
-VARIANTS = ('wo_crmd', 'wo_mcm', 'wo_gate', 'wo_sp', 'wo_t', 'wo_v',
-            'stl_sarcasm', 'stl_sentiment')
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -54,11 +52,8 @@ def load_config(path, dataset):
     return c
 
 
-def command(c, dataset, variant, source, checkpoint):
-    entry = 'train_ablation.py' if variant != 'full' else f'train_{dataset}.py'
-    cmd = [sys.executable, '-u', str(source / entry)]
-    if variant != 'full':
-        cmd += ['--dataset', dataset, '--variant', variant]
+def command(c, dataset, source, checkpoint):
+    cmd = [sys.executable, '-u', str(source / f'train_{dataset}.py')]
     for key in ('seed', 'epochs', 'batch_size', 'learning_rate', 'gradient_accumulation_steps'):
         cmd += ['--' + key.replace('_', '-'), str(c[key])]
     for key, value in c['loss'].items():
@@ -74,18 +69,15 @@ def main():
     p.add_argument('--data-root', required=True, type=Path)
     p.add_argument('--runs-root', type=Path, default=ROOT/'runs')
     p.add_argument('--config', type=Path)
-    p.add_argument('--variants', nargs='+', choices=('full',)+VARIANTS, default=['full'])
     p.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
     p.add_argument('--plan-only', action='store_true')
     a = p.parse_args()
-    if len(set(a.variants)) != len(a.variants):
-        p.error('Variants must be unique')
     config_path = a.config or ROOT/'configs'/f'{a.dataset}.yaml'
     c = load_config(config_path, a.dataset)
     if a.plan_only:
-        print(json.dumps({'config': c, 'variants': a.variants, 'device': a.device,
-                          'command_example': command(c, a.dataset, a.variants[0],
-                          Path('source_snapshot'), Path('artifacts/best_model.pth'))}, indent=2))
+        print(json.dumps({'config': c, 'device': a.device,
+                          'command_example': command(c, a.dataset,
+                          Path('source_snapshot'), Path('full/artifacts/best_model.pth'))}, indent=2))
         return
     if not a.data_root.is_dir():
         p.error('Data root does not exist')
@@ -98,8 +90,7 @@ def main():
         shutil.copy2(f, source/f.name)
     shutil.copy2(__file__, run/'launch.py')
     (run/'config.yaml').write_text(yaml.safe_dump(c, sort_keys=False))
-    commands = {v: command(c, a.dataset, v, source, run/v/'artifacts/best_model.pth')
-                for v in a.variants}
+    commands = {'full': command(c, a.dataset, source, run/'full'/'artifacts'/'best_model.pth')}
     env = os.environ.copy()
     env.update(GCIM_MSD_DATA_ROOT=str(a.data_root.expanduser().resolve()),
                PYTHONHASHSEED=str(c['seed']), PYTHONUNBUFFERED='1',
@@ -119,7 +110,7 @@ def main():
             'source_sha256': {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                               for f in source.glob('*.py')}}
     (run/'RUN_SPEC.json').write_text(json.dumps(spec, indent=2))
-    status = {v: {'state': 'pending'} for v in a.variants}
+    status = {'full': {'state': 'pending'}}
     def save_status():
         temporary = run/'STATUS.tmp'
         temporary.write_text(json.dumps(status, indent=2))

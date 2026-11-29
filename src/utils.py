@@ -1,4 +1,3 @@
-# Importing libraries
 import random 
 import numpy as np
 import pandas as pd
@@ -26,7 +25,6 @@ def readcsv(fileName):
     with open(fileName, 'r', encoding='utf-8') as f:
         reader = csv.reader(f)
         uttNameList = []
-        # context = np.array()
         for i in reader:
             if i[0] != '':
                 uttNameList.append(i[0])
@@ -58,17 +56,11 @@ def set_up_memotion():
     """Load the fixed Memotion train, test, and validation graph datasets."""
     
     df_train = pd.read_csv(f'{config.root_dir}{config.me_train_csv_name}', encoding='latin')
-    # df_train = df_train.dropna().reset_index(drop=True)
     
     df_test = pd.read_csv(f'{config.root_dir}{config.me_test_csv_name}', encoding='latin')
-    # df_test = df_test.dropna().reset_index(drop=True)
 
     df_dev = pd.read_csv(f'{config.root_dir}{config.me_dev_csv_name}', encoding='latin')
-    # df_test = df_test.dropna().reset_index(drop=True)
 
-    # print("Training DataFrame columns:", df_train.columns)
-    # print("Testing DataFrame columns:", df_test.columns)
-    # print("Development DataFrame columns:", df_dev.columns)
     
     dataset_train = dataset.GraphDataset_Memotion(df_train, config.root_dir, config.me_image_vec_dir, config.me_text_vec_dir)
     

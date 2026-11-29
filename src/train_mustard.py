@@ -189,7 +189,6 @@ if __name__ == "__main__":
         print("Validation Sentiment:", weighted_metrics(val_report_sent))
         print(f"Validation joint selection score: {selection_score:.6f}")
 
-        # Use validation data only. Sarcasm F1 breaks an exact joint-score tie.
         candidate = (selection_score, val_sarcasm_f1)
         incumbent = (best_score, best_val_sarcasm_f1)
         if candidate > incumbent:
