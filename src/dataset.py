@@ -10,11 +10,6 @@ from pathlib import Path
 
 
 def readcsv(fileName):
-    '''
-    将所有对话的目标语句、上下文语句、讽刺标签、情感标签、情绪标签都集合到uttDict中
-    目标语句和上下文语句都在utterance list中，以对话的时间顺序展开，最后是目标语句
-    现在返回的utterance是所有的utt，最多的语句是12句，最少的语句是2句
-    '''
     with open(fileName, 'r', encoding='latin') as f:
         reader = csv.reader(f)
         uttNameList = []
@@ -47,17 +42,6 @@ def readcsv(fileName):
 
 class GraphDataset_Memotion(DGLDataset):
     def __init__(self, df, root_dir, image_vec_dir, text_vec_dir, dataset_name="GraphDataset"):
-        """Create a multimodal graph dataset for Memotion.
-
-        Args:
-            df (pd.DataFrame)
-            root_dir (str)
-            image_id (str)
-            text_id (str)
-            image_vec_dir (str)
-            text_vec_dir (str)
-            dataset_name (str, optional). Defaults to "GraphDataset".
-        """
         super(GraphDataset_Memotion, self).__init__(name=dataset_name,
                                            verbose=True)
 
@@ -75,24 +59,12 @@ class GraphDataset_Memotion(DGLDataset):
         return len(self.df)
 
     def load_dependency_tree(self, filename):
-        """
-        从 JSON 文件中加载给定 utterance 名称的依存树。
-        """
         dep_tree_filename = f"{self.root_dir}{self.text_vec_dir}{filename}_dep_tree.json"
         with open(dep_tree_filename, 'r', encoding='utf-8') as f:
             dep_tree = json.load(f)
         return dep_tree
 
     def __getitem__(self, idx):
-        """
-
-        Args:
-            idx : index of sample to be created
-
-        Returns:
-            dgl.graph: multimodal graph for a news post
-            torch.tensor(): classification label corresponding to the news post
-        """
         if torch.is_tensor(idx):
             idx = idx.tolist()
 
@@ -476,9 +448,6 @@ class GraphDataset_Mustard(DGLDataset):
             self.graphs.append(g)
 
     def load_dependency_tree(self, datatye):
-        """
-        从 JSON 文件中加载给定 utterance 名称的依存树。
-        """
         dep_tree_filename = f"{self.root_dir}{self.text_vec_dir}dependency_graph_{datatye}.json"
         with open(dep_tree_filename, 'r', encoding='utf-8') as f:
             dep_tree = json.load(f)

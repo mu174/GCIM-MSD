@@ -1,4 +1,3 @@
-"""Evaluate one released GCIM-MSD checkpoint on its fixed test split."""
 
 import argparse
 import json

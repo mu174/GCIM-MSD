@@ -1,4 +1,3 @@
-"""GCIM-MSD data paths and training defaults."""
 
 import os
 from pathlib import Path

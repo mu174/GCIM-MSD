@@ -17,11 +17,6 @@ def set_seed(seed):
 
 
 def readcsv(fileName):
-    '''
-    将所有对话的目标语句、上下文语句、讽刺标签、情感标签、情绪标签都集合到uttDict中
-    目标语句和上下文语句都在utterance list中，以对话的时间顺序展开，最后是目标语句
-    现在返回的utterance是所有的utt，最多的语句是12句，最少的语句是2句
-    '''
     with open(fileName, 'r', encoding='utf-8') as f:
         reader = csv.reader(f)
         uttNameList = []
@@ -53,7 +48,6 @@ def readcsv(fileName):
 
 
 def set_up_memotion():
-    """Load the fixed Memotion train, test, and validation graph datasets."""
     
     df_train = pd.read_csv(f'{config.root_dir}{config.me_train_csv_name}', encoding='latin')
     
@@ -72,7 +66,6 @@ def set_up_memotion():
 
 
 def set_up_mustard():
-    """Load the fixed MUStARD train, test, and validation graph datasets."""
 
     dataset_train = dataset.GraphDataset_Mustard('train', config.root_dir, config.mu_image_vec_dir, config.mu_text_vec_dir, config.mu_audio_vec_dir)
 

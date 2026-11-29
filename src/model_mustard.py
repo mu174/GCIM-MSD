@@ -6,13 +6,6 @@ from torch import nn
 import torch.nn.functional as F
 
 def calculate_js_divergence(text_distribution, image_distribution, audio_distribution):
-    """Return one normalized JS-divergence score per graph in the batch.
-
-    Each input has shape ``[batch, heads, feature_dim]``.  The probability
-    distributions are normalized over the attention-head axis, matching the
-    MCM equations in the paper.  The returned tensor has shape ``[batch]`` and
-    remains connected to the computation graph.
-    """
     distributions = torch.stack(
         [text_distribution, image_distribution, audio_distribution], dim=1
     ).float()
@@ -42,13 +35,11 @@ class CrossModalAttention(nn.Module):
         self.layer_norm = nn.LayerNorm(feature_dim)
 
     def calculate_attention(self, query, key, value):
-        """计算注意力特征"""
         attention_scores = torch.matmul(query, key.transpose(-2, -1)) / (query.size(-1) ** 0.5)
         attention_weights = self.softmax(attention_scores)
         return torch.matmul(attention_weights, value)
 
     def generate_mask(self, attended, attended_modalities):
-        """根据各模态的注意力特征与共享特征的差异生成掩码"""
         differences = [torch.abs(attended - attended_modality) for attended_modality in attended_modalities]
         norm_differences = [self.layer_norm(diff) for diff in differences]
         weights = nn.functional.softmax(self.modality_weights, dim=0)

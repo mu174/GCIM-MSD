@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Launch an archived GCIM-MSD training run."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -64,7 +63,7 @@ def command(c, dataset, source, checkpoint):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description="Launch an archived GCIM-MSD training run.")
     p.add_argument('--dataset', required=True, choices=('mustard', 'memotion'))
     p.add_argument('--data-root', required=True, type=Path)
     p.add_argument('--runs-root', type=Path, default=ROOT/'runs')

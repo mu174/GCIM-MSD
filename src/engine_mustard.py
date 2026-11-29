@@ -6,7 +6,6 @@ import torch.nn.functional as F
 
 
 def mcm_margin_loss(js_divergence, sarcasm_targets, margin):
-    """Label-conditioned MCM objective from the paper, averaged over samples."""
     sarcasm_targets = sarcasm_targets.float()
     return (
         sarcasm_targets * F.relu(margin - js_divergence)
@@ -29,17 +28,6 @@ def train_func_epoch(
     gradient_accumulation_steps=1,
     sentiment_class_weights=None,
 ):
-    """Function for a single training epoch
-
-    Args:
-        epoch (int): current epoch number
-        model (nn.Module)
-        data_loader (GraphDataLoader)
-        device (str)
-        optimizer (torch.optim)
-        scheduler (torch.optim.lr_scheduler)
-        val_loader (GraphDataLoader, optional): Validation data loader. Defaults to None.
-    """
 
     model.train()
     total_loss = 0
@@ -152,14 +140,6 @@ def eval_func(
     mcm_margin=0.5,
     sentiment_class_weights=None,
 ):
-    """Function for a single validation epoch
-
-    Args:
-        epoch (int): current epoch number
-        model (nn.Module)
-        data_loader (GraphDataLoader)
-        device (str)
-    """
 
     model.eval()
     total_loss = 0

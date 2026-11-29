@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Check runtime packages and the local GCIM-MSD data layout."""
 
 import argparse
 import importlib.util
