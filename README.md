@@ -2,9 +2,9 @@
   <h1>GCIM-MSD</h1>
   <p><strong>Global Context-Guided Incongruity Modeling for Multimodal Sarcasm Detection</strong></p>
   <p>
-    <a href="#setup">Setup</a> ·
-    <a href="#data">Data</a> ·
-    <a href="#training-and-evaluation">Training and Evaluation</a>
+    <a href="#setup">⚙️ Setup</a> ·
+    <a href="#data">📁 Data</a> ·
+    <a href="#training-and-evaluation">🚀 Training and Evaluation</a>
   </p>
 </div>
 
@@ -42,14 +42,14 @@ data/
 
 Run the commands from the repository root. Each training script reads its dataset configuration from [`configs/`](configs) and creates a run directory under `runs/`.
 
-**Train**
+**▶️ Train**
 
 ```bash
 bash scripts/train_mustard.sh data
 bash scripts/train_memotion.sh data
 ```
 
-**Evaluate**
+**📊 Evaluate**
 
 Each run saves its validation-selected checkpoint as `full/artifacts/best_model.pth` inside the run directory. Replace each placeholder below with the path to the corresponding run directory.
 
